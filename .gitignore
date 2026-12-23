@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*credentials*.json
+service-account*.json
+application_default_credentials.json
+
+# Local data files
+data/raw/
+data/processed/
+data/rejected/
+*.parquet
+*.csv
+
+# Generated reports
+# Keep the data-quality report if you want to showcase results.
+# reports/*.json
+
+# Jupyter
+.ipynb_checkpoints/
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db

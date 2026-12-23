@@ -1,0 +1,18 @@
+{
+    "source_rows": 3475226,
+    "duplicates_removed": 0,
+    "records_after_deduplication": 3475226,
+    "accepted_records": 2817161,
+    "flagged_records": 657941,
+    "rejected_records": 124,
+    "processed_records": 3475102,
+    "extreme_distance_threshold_miles": 58.42477500000037,
+    "quality_flag_counts": {
+        "flag_missing_optional_fields": 540149,
+        "flag_nonpositive_distance": 90893,
+        "flag_extreme_distance": 348,
+        "flag_negative_financial_value": 144833,
+        "flag_unusual_passenger_count": 24674,
+        "reject_invalid_timestamp": 124
+    }
+}
