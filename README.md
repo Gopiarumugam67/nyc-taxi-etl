@@ -190,6 +190,39 @@ BigQuery was used to:
 
 The January-only analytical results were compared with the DuckDB results to check consistency between local and cloud-based analysis.
 
+## Project Execution Evidence
+
+The following screenshots demonstrate the actual execution
+and validation of the ETL pipeline.
+
+### 1. BigQuery Validation
+
+![BigQuery Validation](screenshots/bigquery-validation.png)
+
+Successful BigQuery query execution showing the
+processed table's record counts and quality metrics.
+
+### 2. Data Quality Report
+
+![Data Quality Report](screenshots/data-quality-report.png)
+
+Generated data-quality report showing record
+classification and validation results.
+
+### 3. SQL Analytics
+
+![SQL Analytics](screenshots/sql-analytics.png)
+
+DuckDB analytical output showing January trip
+metrics and daily business analysis.
+
+### 4. Automated Testing
+
+![Pytest Results](screenshots/pytest-results.png)
+
+Pytest execution confirming that all six
+transformation tests passed.
+
 ## Automated Testing
 
 Pytest was used to validate important transformation behaviours.
