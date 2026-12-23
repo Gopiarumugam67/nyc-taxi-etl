@@ -54,40 +54,28 @@ The project follows a structured Extract, Transform, and Load workflow.
 5. **Load:** Save processed and rejected records separately in Parquet format.
 6. **Analyse:** Execute SQL analytics using DuckDB and load processed records into Google BigQuery.
 
-### High-level workflow
+### High-level ETL Architecture
 
-```text
-        NYC TLC Yellow Taxi Dataset
-                   |
-                   v
-           Extract Parquet Data
-                   |
-                   v
-             Data Profiling
-                   |
-                   v
-          Data Transformation
-                   |
-                   v
-          Data Quality Checks
-                   |
-          +--------+--------+
-          |        |        |
-          v        v        v
-       Accepted  Flagged  Rejected
-          |        |        |
-          +--------+        |
-               |            |
-               v            v
-        Processed Data   Rejected Data
-               |
-        +------+------+
-        |             |
-        v             v
-      DuckDB       BigQuery
-        |             |
-        v             v
-     SQL Analytics and Validation
+```mermaid
+flowchart TD
+    A["NYC TLC Yellow Taxi Dataset<br/>Parquet"] --> B["Extract using Pandas"]
+    B --> C["Data Profiling"]
+    C --> D["Data Transformation"]
+    D --> E["Data Quality Validation"]
+
+    E --> F["Accepted Records"]
+    E --> G["Flagged Records"]
+    E --> H["Rejected Records"]
+
+    F --> I["Processed Parquet"]
+    G --> I
+    H --> J["Rejected Parquet"]
+
+    I --> K["DuckDB SQL Analytics"]
+    I --> L["Google BigQuery"]
+
+    K --> M["Business Insights"]
+    L --> N["Cloud SQL Validation"]
 ```
 
 ## Data Quality Checks
