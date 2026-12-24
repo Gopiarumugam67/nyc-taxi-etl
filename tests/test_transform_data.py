@@ -1,5 +1,5 @@
-
 import pandas as pd
+import pytest
 
 from src.transform_data import transform_data
 
@@ -98,3 +98,52 @@ def test_transform_data_flags_negative_financial_values():
 
     assert result.loc[1, "flag_negative_financial_value"]
     assert result.loc[1, "quality_status"] == "flagged"
+
+
+def test_transform_data_preserves_missing_optional_values():
+    df = create_sample_data()
+    df.loc[1, "RatecodeID"] = float("nan")
+
+    result, _, _, _ = transform_data(df)
+
+    assert pd.isna(result.loc[1, "RatecodeID"])
+    assert result.loc[1, "flag_missing_optional_fields"]
+    assert result.loc[1, "quality_status"] == "flagged"
+
+
+
+def test_transform_data_flags_extreme_distance():
+    df = create_sample_data()
+    df.loc[1, "trip_distance"] = 1000.0
+
+    result, _, _, threshold = transform_data(df)
+
+    assert 1000.0 > threshold
+    assert result.loc[1, "flag_extreme_distance"]
+    assert result.loc[1, "quality_status"] == "flagged"
+
+
+
+@pytest.mark.parametrize("passenger_count", [0, 7])
+def test_transform_data_flags_unusual_passenger_count(passenger_count):
+    df = create_sample_data()
+    df.loc[1, "passenger_count"] = passenger_count
+
+    result, _, _, _ = transform_data(df)
+
+    assert result.loc[1, "flag_unusual_passenger_count"]
+    assert result.loc[1, "quality_status"] == "flagged"
+
+
+def test_transform_data_supports_multiple_quality_flags():
+    df = create_sample_data()
+
+    # Introduce two independent quality issues.
+    df.loc[2, "trip_distance"] = 0.0
+    df.loc[2, "fare_amount"] = -10.0
+
+    result, _, _, _ = transform_data(df)
+
+    assert result.loc[2, "flag_nonpositive_distance"]
+    assert result.loc[2, "flag_negative_financial_value"]
+    assert result.loc[2, "quality_status"] == "flagged"
