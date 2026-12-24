@@ -1,3 +1,5 @@
+![Python Tests](https://github.com/Gopiarumugam67/nyc-taxi-etl/actions/workflows/tests.yml/badge.svg)
+
 # NYC Taxi Data ETL & Analytics
 
 A hands-on **Data Engineering project** that builds an end-to-end ETL pipeline for NYC Yellow Taxi trip data using Python, Pandas, DuckDB, SQL, and Google BigQuery.
