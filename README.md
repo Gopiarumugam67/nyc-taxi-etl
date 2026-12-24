@@ -362,7 +362,6 @@ nyc-taxi-etl/
 │   └── test_validate_output.py
 │
 ├── requirements.txt
-├── pyproject.toml
 ├── .gitignore
 └── README.md
 ```
