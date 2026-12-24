@@ -168,56 +168,73 @@ The processed Parquet dataset was loaded into Google BigQuery for cloud-based st
 |---|---|
 | GCP Project ID | `nyc-taxi-et` |
 | BigQuery Dataset | `nyc_taxi_analytics` |
-| Trips Table | `yellow_taxi_trips_2025_01` |
-| Taxi Zone Lookup | Loaded separately |
+| Trips Table | `yellow_taxi_trips_2025_01_sandbox` |
+| Taxi Zone Lookup | `taxi_zone_lookup` |
+| Dataset Location | `asia-south1` |
+| Partitioning | Not enabled — Sandbox compatibility |
 
-BigQuery was used to:
+### BigQuery Load Validation
 
-- Load processed ETL output into a cloud data warehouse.
-- Verify record counts and quality classifications.
-- Execute SQL aggregations.
-- Validate the loaded dataset against local analytical results.
+The Python BigQuery loader uses the Google Cloud BigQuery client to upload the processed Parquet dataset.
 
-The January-only analytical results were compared with the DuckDB results to check consistency between local and cloud-based analysis.
+The loader implements:
+
+- Source-file existence and metadata validation.
+- Parquet row-count verification using PyArrow.
+- BigQuery load-job execution.
+- Load-job error checking.
+- Source-to-destination record-count comparison.
+- Independent destination `COUNT(*)` verification.
+
+**Actual BigQuery upload results:**
+
+| Validation | Result |
+|---|---:|
+| Expected source records | 3,475,102 |
+| Rows reported by BigQuery | 3,475,102 |
+| Destination verified records | 3,475,102 |
+| Record-count mismatch | 0 |
+| Table columns | 29 |
+
+The destination table is intentionally non-partitioned to remain compatible with BigQuery Sandbox restrictions.
+
+The full processed dataset contains 3,475,102 records. The January-only SQL analysis contains 3,475,080 records because 22 processed records have pickup dates outside January 2025. These records are retained in the full dataset and excluded from January-only analytics.
 
 ## Project Execution Evidence
 
-The following screenshots demonstrate the actual execution
-and validation of the ETL pipeline.
+The following screenshots demonstrate the actual execution and validation of the ETL pipeline.
 
 ### 1. BigQuery Validation
 
 ![BigQuery Validation](screenshots/bigquery-validation.png)
 
-Successful BigQuery query execution showing the
-processed table's record counts and quality metrics.
+Successful BigQuery query execution showing the processed table's record counts and quality metrics.
 
 ### 2. Data Quality Report
 
 ![Data Quality Report](screenshots/data-quality-report.png)
 
-Generated data-quality report showing record
-classification and validation results.
+Generated data-quality report showing record classification and validation results.
 
 ### 3. SQL Analytics
 
 ![SQL Analytics](screenshots/sql-analytics.png)
 
-DuckDB analytical output showing January trip
-metrics and daily business analysis.
+DuckDB analytical output showing January trip metrics and daily business analysis.
 
 ### 4. Automated Testing
 
 ![Pytest Results](screenshots/pytest-results.png)
 
-Pytest execution confirming that all six
-transformation tests passed.
+Pytest execution confirming that all **17 automated tests passed**.
 
 ## Automated Testing
 
-Pytest was used to validate important transformation behaviours.
+Pytest is used to validate ETL transformation behaviours and independent output-validation logic.
 
-The test suite covers:
+The project contains **17 automated tests**.
+
+### Transformation Tests — 11
 
 - Expected output columns.
 - Trip-duration calculation.
@@ -225,8 +242,21 @@ The test suite covers:
 - Invalid timestamp rejection.
 - Duplicate record removal.
 - Negative financial value flagging.
+- Preservation of missing optional values.
+- Extreme-distance flagging.
+- Unusual passenger counts.
+- Multiple simultaneous quality flags.
 
-**Test execution result: 6 tests passed.**
+### Output Validation Tests — 6
+
+- Valid outputs pass validation.
+- Record-count mismatch detection.
+- Processed records cannot contain rejected status.
+- Rejected records must have rejected status.
+- Processed records cannot contain invalid timestamps.
+- Rejected records must have invalid timestamps.
+
+**Latest test execution result: 17 passed.**
 
 Run the test suite:
 
@@ -290,6 +320,12 @@ python -m pytest tests/ -v
 python src/sql_analysis.py
 ```
 
+### 9. Load processed data into BigQuery
+
+```powershell
+python src/load_to_bigquery.py
+```
+
 **Note:** BigQuery loading requires Google Cloud authentication and appropriate project permissions. Never commit credentials, private keys, or authentication files to GitHub.
 
 ## Project Structure
@@ -305,6 +341,12 @@ nyc-taxi-etl/
 ├── reports/
 │   └── data_quality_report.json
 │
+├── screenshots/
+│   ├── bigquery-validation.png
+│   ├── data-quality-report.png
+│   ├── sql-analytics.png
+│   └── pytest-results.png
+│
 ├── src/
 │   ├── inspect_data.py
 │   ├── inspect_zone_lookup.py
@@ -316,9 +358,11 @@ nyc-taxi-etl/
 │   └── test_bigquery_connection.py
 │
 ├── tests/
-│   └── test_transform_data.py
+│   ├── test_transform_data.py
+│   └── test_validate_output.py
 │
 ├── requirements.txt
+├── pyproject.toml
 ├── .gitignore
 └── README.md
 ```
